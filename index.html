@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dashboard Unificado (Ativação e Backlog) — Estilização Magnífica</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#071127; --panel:#0c1220; --muted:#9aa6bd; --text:#e6eef8; --accent:#7c3aed; --accent-2:#06b6d4; --success:#22c55e;
+  --glass: rgba(255,255,255,0.04);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; color:var(--text); background: radial-gradient(1200px 600px at 10% 10%, rgba(124,58,237,0.08), transparent), radial-gradient(900px 500px at 90% 90%, rgba(6,182,212,0.06), transparent), var(--bg);
+}
+.container{max-width:1280px; margin:32px auto; padding:28px;}
+.header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px rgba(12,18,32,0.6)}
+.logo svg{width:34px;height:34px;filter:drop-shadow(0 6px 16px rgba(0,0,0,0.45))}
+.title{line-height:1}
+.title h1{font-size:1.4rem;margin:0}
+.title p{margin:0;color:var(--muted);font-size:0.9rem}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.04); border-radius:16px; padding:20px; box-shadow:0 12px 40px rgba(2,6,23,0.6)}
+.controls{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:12px}
+.file-wrapper{display:flex;flex-direction:column;gap:8px}
+.input-file{display:flex;gap:8px}
+.input-file input[type=file]{display:none}
+.btn-file{padding:12px 14px;border-radius:12px;background:transparent;border:1px dashed rgba(255,255,255,0.06);min-width:160px;text-align:center;color:var(--muted);cursor:pointer}
+.btn-primary{padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,var(--accent),var(--accent-2));border:0;color:#fff;font-weight:700;cursor:pointer}
+.row{display:flex;gap:10px;align-items:center}
+.search-bar{display:flex;gap:10px;align-items:center;margin-top:8px}
+.search-input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);background:var(--glass);color:var(--text);outline:none;font-weight:600}
+.search-input::placeholder{color:rgba(255,255,255,0.45);font-weight:500}
+.select-col{padding:10px 12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.03);font-weight:600;color:var(--muted)}
+.preview{margin-top:14px;border-radius:12px;overflow:auto;border:1px solid rgba(255,255,255,0.03);}
+.table-wrap{min-width:100%;}
+table{width:100%;border-collapse:collapse;font-size:0.95rem;min-width:1100px}
+thead th{position:sticky;top:0;background:linear-gradient(180deg, rgba(3,7,18,0.9), rgba(3,7,18,0.85));backdrop-filter: blur(8px);z-index:2;padding:12px;text-align:left;font-weight:700;border-bottom:1px solid rgba(255,255,255,0.03)}
+tbody tr{transition:transform .18s ease, background .18s ease;}
+tbody tr:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(2,6,23,0.6)}
+td{padding:12px;border-bottom:1px solid rgba(255,255,255,0.02);color:var(--text)}
+.row-base1 td{background:linear-gradient(90deg, rgba(124,58,237,0.02), transparent)}
+.row-base2 td{background:linear-gradient(90deg, rgba(6,182,212,0.02), transparent)}
+.small{font-size:0.86rem;color:var(--muted)}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.02);font-weight:700}
+.counter{display:flex;gap:12px;align-items:center}
+.footer-actions{display:flex;gap:10px;align-items:center}
+.export-btn{padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,#10b981,#059669);border:0;color:#fff;font-weight:700;cursor:pointer}
+.clear-btn{padding:10px 14px;border-radius:12px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);cursor:pointer}
+.highlight{background:linear-gradient(90deg,#fff7, #fff3);color:#000;padding:2px 6px;border-radius:6px}
+.no-results{padding:28px;text-align:center;color:var(--muted)}
+.footer{margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+@media (max-width:900px){.controls{grid-template-columns:1fr} table{min-width:900px}}
+.circuito-destaque {
+  background: #ffe6e6;
+  color: #d60000;
+  font-weight: bold;
+  text-align: center;
+  font-size: 15px;
+  border: 2px solid #ff4d4d;
+  border-radius: 6px;
+}
+.copy-btn {
+  margin-left: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  background: #1e7e34;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="brand">
+      <div class="logo" aria-hidden>
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z" fill="white" opacity="0.06"/><path d="M7 12a5 5 0 1 1 10 0 5 5 0 0 1-10 0z" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></svg>
+      </div>
+      <div class="title">
+        <h1>Dashboard Unificado</h1>
+        <p>Ativação + Backlog — Visualização avançada e pesquisa instantânea</p>
+      </div>
+    </div>
+    <div class="counter card" style="display:flex;align-items:center;gap:12px;padding:10px 14px;">
+      <div class="small">Total de Registros</div>
+      <div class="badge" id="rowsTotal">0</div>
+      <div class="small">Filtrados</div>
+      <div class="badge" id="rowsFiltered">0</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="controls">
+      <div class="file-wrapper">
+        <label class="small">1) Selecione a Base de ATIVAÇÃO</label>
+        <div class="input-file">
+          <label class="btn-file" for="fileInput1">Escolher arquivo...</label>
+          <input id="fileInput1" type="file" accept=".xlsx,.xls,.csv" />
+        </div>
+        <div class="small">Ex: LOTÉRICOS - CPE</div>
+      </div>
+
+      <div class="file-wrapper">
+        <label class="small">2) Selecione a Base de BACKLOG</label>
+        <div class="input-file">
+          <label class="btn-file" for="fileInput2">Escolher arquivo...</label>
+          <input id="fileInput2" type="file" accept=".xlsx,.xls,.csv" />
+        </div>
+        <div class="small">Ex: Base_Atualizada</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;align-items:center;margin-top:8px;">
+      <button id="processarBtn" class="btn-primary">Processar e Unificar Dados</button>
+      <button id="exportBtn" class="export-btn" style="display:none">Exportar Resultados Filtrados (.xlsx)</button>
+      <button id="clearBtn" class="clear-btn">Limpar</button>
+    </div>
+
+    <div id="config" style="display:none;margin-top:12px">
+      <div class="search-bar">
+        <input id="searchInput" class="search-input" placeholder="Pesquisar em todas as colunas — exemplo: Ponto Lógico, Cidade, Status..." />
+        <select id="columnSelect" class="select-col" title="Filtrar por coluna">
+          <option value="__all">Todas as colunas</option>
+        </select>
+        <div class="footer-actions">
+          <div class="pills" id="quickFilters"></div>
+        </div>
+      </div>
+
+      <div class="preview" id="preview">
+        <div class="table-wrap">
+          <table aria-live="polite">
+            <thead>
+              <tr>
+                <th>Ponto Lógico / Código</th>
+                <th>Nome Lotérica</th>
+                <th>Município/UF</th>
+                <th>Endereço Completo</th>
+                <th>Bairro</th>
+                <th>Designação Circuito Nova</th>
+                <th>Designação Antiga</th>
+                <th>Provedor</th>
+                <th>Status / Análise</th>
+                <th>Parceira / Responsável</th>
+                <th>Designação CPE</th>
+                <th>Base</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr><td colspan="12" class="no-results">Carregue e processe os arquivos acima.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+    <div class="small">Desenvolvido por Caio Vilante • <a href="https://www.instagram.com/developer_communityy/" target="_blank" style="color:var(--accent);text-decoration:none">@developer_communityy</a></div>
+    <div class="small">v2.2 (Estilo Magnífico)</div>
+  </div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let unifiedData = [];
+const RENDER_LIMIT = 400; // preview limit
+
+function readFileAsAOA(file) {
+  return new Promise((resolve,reject)=>{
+    if(!file) return resolve([]);
+    const reader = new FileReader();
+    reader.onload = evt => {
+      try{
+        const data = new Uint8Array(evt.target.result);
+        const workbook = XLSX.read(data,{type:'array',cellDates:true,raw:true});
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const aoa = XLSX.utils.sheet_to_json(sheet,{header:1,defval:""});
+        const headers = aoa[0]||[];
+        const arr = aoa.slice(1).map(row=>{
+          const obj = {};
+          headers.forEach((h,i)=>{
+            obj[String(h).toUpperCase().trim()] = row[i] ?? "";
+          });
+          return obj;
+        });
+        resolve(arr);
+      }catch(e){reject(e)}
+    }
+    reader.onerror = reject;
+    reader.readAsArrayBuffer(file);
+  })
+}
+
+function normalizeAndMerge(data1,data2){
+  const merged = [];
+  data1.forEach(item=>{
+    merged.push({
+      'PONTO LÓGICO': String(item['CODIGO DE LOTÉRICAS'] || item['CODIGO'] || 'N/A'),
+      'NOME': String(item['LOTERICA'] || item['NOME LOTERICA'] || 'N/A'),
+      'MUNICIPIO': String(item['MUNICIPIO'] || item['MUNICÍPIO'] || ''),
+      'UF': String(item['UF'] || ''),
+      'CIDADE_UF': `${String(item['MUNICIPIO']||item['MUNICÍPIO']||'N/A')} - ${String(item['UF']||'N/A')}`,
+      'DESIGNACAO_CIRCUITO_NOVA': String(item['NOVA DESIGNAÇÃO'] || item['DESIGNACAO CIRCUITO'] || ''),
+      'DESIGNACAO_ANTIGA': String(item['DESIGNAÇÃO ANTIGA'] || ''),
+      'ENDERECO': String(item['ENDEREÇO'] || item['ENDERECO'] || ''),
+      'BAIRRO': String(item['BAIRRO'] || ''),
+      'PROVEDOR': String(item['PROVEDOR'] || ''),
+      'STATUS': String(item['ANALISE'] || item['STATUS'] || ''),
+      'PARCEIRA': String(item['PARCEIRA'] || ''),
+      'DESIGNACAO_CPE': String(item['DESIGNAÇÃO CPE'] || item['CPE'] || ''),
+      'BASE': 'Base 1 (Ativação)'
+    })
+  });
+  data2.forEach(item=>{
+    merged.push({
+      'PONTO LÓGICO': String(item['PONTO LÓGICO / DESIGNAÇÃO'] || item['PONTO LOGICO'] || 'N/A'),
+      'NOME': String(item['NOME PONTO'] || item['NOME PONTO'] || item['NOME'] || 'N/A'),
+      'MUNICIPIO': String(item['CIDADE'] || item['MUNICIPIO'] || ''),
+      'UF': String(item['UF'] || ''),
+      'CIDADE_UF': `${String(item['CIDADE']||item['MUNICIPIO']||'N/A')} - ${String(item['UF']||'N/A')}`,
+      'DESIGNACAO_CIRCUITO_NOVA': String(item['DESIGNACAO CIRCUITO'] || item['DESIGNACAO'] || ''),
+      'DESIGNACAO_ANTIGA': '',
+      'ENDERECO': String(item['END. COMPLETO'] || item['END. COMPLETO'] || ''),
+      'BAIRRO': String(item['BAIRRO'] || ''),
+      'PROVEDOR': String(item['RESPONSAVEL ENTREGA DO LINK'] || ''),
+      'STATUS': String(item['RESPONSAVEL ENTREGA DO LINK'] || item['STATUS'] || ''),
+      'PARCEIRA': String(item['RESPONSAVEL ENTREGA DO LINK'] || ''),
+      'DESIGNACAO_CPE': String(item['CPE'] || ''),
+      'BASE': 'Base 2 (Backlog)'
+    })
+  });
+  return merged;
+}
+
+function renderTable(data, highlightTerm=''){
+  const tbody = $('tableBody');
+  tbody.innerHTML = '';
+  $('rowsFiltered').textContent = data.length;
+  if(data.length === 0){
+    tbody.innerHTML = '<tr><td colspan="12" class="no-results">Nenhum resultado encontrado.</td></tr>';
+    return;
+  }
+  const limited = data.slice(0, RENDER_LIMIT);
+  limited.forEach(item=>{
+    const tr = document.createElement('tr');
+    tr.className = item.BASE.includes('Base 1') ? 'row-base1' : 'row-base2';
+    const cells = [
+      {key: 'PONTO LÓGICO', val: item['PONTO LÓGICO']},
+      {key: 'NOME', val: item['NOME']},
+      {key: 'CIDADE_UF', val: item['CIDADE_UF']},
+      {key: 'ENDERECO', val: item['ENDERECO']},
+      {key: 'BAIRRO', val: item['BAIRRO']},
+      {key: 'DESIGNACAO_CIRCUITO_NOVA', val: item['DESIGNACAO_CIRCUITO_NOVA']},
+      {key: 'DESIGNACAO_ANTIGA', val: item['DESIGNACAO_ANTIGA']},
+      {key: 'PROVEDOR', val: item['PROVEDOR']},
+      {key: 'STATUS', val: item['STATUS']},
+      {key: 'PARCEIRA', val: item['PARCEIRA']},
+      {key: 'DESIGNACAO_CPE', val: item['DESIGNACAO_CPE']},
+      {key: 'BASE', val: item['BASE']}
+    ];
+
+    cells.forEach(cell=>{
+      const td = document.createElement('td');
+
+      // se for a coluna de Designação Circuito Nova → aplica destaque
+      if(cell.key === 'DESIGNACAO_CIRCUITO_NOVA'){
+        td.classList.add('circuito-destaque');
+        td.innerHTML = `${escapeAndHighlight(String(cell.val||''), highlightTerm)} `;
+      } else {
+        td.innerHTML = escapeAndHighlight(String(cell.val||''), highlightTerm);
+      }
+
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  if(data.length > RENDER_LIMIT){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="12" class="small" style="text-align:center;padding:12px">Mostrando ${RENDER_LIMIT} de ${data.length} linhas. Exporte para ver todas.</td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escapeAndHighlight(text, term){
+  if(!term) return escapeHtml(text);
+  const terms = term.split(',').map(t=>t.trim()).filter(Boolean);
+  let result = escapeHtml(text);
+  terms.forEach(t=>{
+    const re = new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
+    result = result.replace(re, '<span class="highlight">$1</span>');
+  });
+  return result;
+}
+
+function populateColumnSelect(sample){
+  const select = $('columnSelect');
+  select.innerHTML = '<option value="__all">Todas as colunas</option>';
+  const keys = Object.keys(sample || {});
+  keys.forEach(k=>{
+    const opt = document.createElement('option'); opt.value = k; opt.textContent = k; select.appendChild(opt);
+  });
+}
+
+function debounce(fn, wait=250){ let t; return (...args)=>{ clearTimeout(t); t = setTimeout(()=>fn.apply(this,args), wait); } }
+
+const debouncedFilter = debounce(()=>{
+  const term = $('searchInput').value.trim();
+  const col = $('columnSelect').value;
+  const terms = term.split(',').map(t=>t.trim()).filter(Boolean);
+
+  const filtered = unifiedData.filter(item=>{
+    if(terms.length === 0) return true;
+    if(col && col!="__all"){
+      return terms.some(t => String(item[col]||'').toUpperCase().includes(t.toUpperCase()));
+    }
+    return terms.some(t => Object.values(item).some(v => String(v||'').toUpperCase().includes(t.toUpperCase())));
+  });
+  renderTable(filtered, term);
+});
+
+// Event wiring
+document.addEventListener('DOMContentLoaded', ()=>{
+  const file1 = $('fileInput1'), file2 = $('fileInput2');
+  const processBtn = $('processarBtn'), exportBtn = $('exportBtn'), clearBtn = $('clearBtn');
+  const searchInput = $('searchInput'), colSelect = $('columnSelect');
+
+  processBtn.addEventListener('click', async ()=>{
+    const f1 = file1.files[0], f2 = file2.files[0];
+    if(!f1 || !f2){ alert('Selecione as duas planilhas antes de processar.'); return; }
+    processBtn.disabled = true; processBtn.textContent='Processando...';
+    try{
+      const d1 = await readFileAsAOA(f1);
+      const d2 = await readFileAsAOA(f2);
+      unifiedData = normalizeAndMerge(d1,d2);
+      $('rowsTotal').textContent = unifiedData.length;
+      $('config').style.display = 'block';
+      exportBtn.style.display = 'inline-block';
+      populateColumnSelect(unifiedData[0]||{});
+      debouncedFilter();
+    }catch(e){ console.error(e); alert('Erro ao processar os arquivos. Verifique o console.'); }
+    finally{ processBtn.disabled=false; processBtn.textContent='Processar e Unificar Dados'; }
+  });
+
+  exportBtn.addEventListener('click', ()=>{
+    try{
+      const term = $('searchInput').value.trim();
+      const col = $('columnSelect').value;
+      const terms = term.split(',').map(t=>t.trim()).filter(Boolean);
+
+      const filtered = unifiedData.filter(item=>{
+        if(terms.length === 0) return true;
+        if(col && col!="__all"){
+          return terms.some(t => String(item[col]||'').toUpperCase().includes(t.toUpperCase()));
+        }
+        return terms.some(t => Object.values(item).some(v => String(v||'').toUpperCase().includes(t.toUpperCase())));
+      });
+
+      const exportData = filtered.map(it=>({
+        'Ponto Lógico': it['PONTO LÓGICO'], 'Nome Loterica': it['NOME'], 'Municipio': it['MUNICIPIO'], 'UF': it['UF'], 'Endereco Completo': it['ENDERECO'], 'Bairro': it['BAIRRO'], 'Designacao Circuito Nova': it['DESIGNACAO_CIRCUITO_NOVA'], 'Designacao Antiga': it['DESIGNACAO_ANTIGA'], 'Provedor': it['PROVEDOR'], 'Status/Analise': it['STATUS'], 'Parceira/Responsavel': it['PARCEIRA'], 'Designacao CPE': it['DESIGNACAO_CPE'], 'Base de Origem': it['BASE']
+      }));
+      const newSheet = XLSX.utils.json_to_sheet(exportData);
+      const newWb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(newWb,newSheet,'Dados Unificados');
+      XLSX.writeFile(newWb,'resultado_unificado_magnifico.xlsx');
+      alert('Exportado com sucesso!');
+    }catch(e){ console.error(e); alert('Erro ao exportar.'); }
+  });
+
+  clearBtn.addEventListener('click', ()=>{
+    if(confirm('Limpar dados carregados e interface?')){
+      unifiedData = [];
+      $('rowsTotal').textContent = 0;
+      $('rowsFiltered').textContent = 0;
+      $('tableBody').innerHTML = '<tr><td colspan="12" class="no-results">Carregue e processe os arquivos acima.</td></tr>';
+      $('config').style.display='none';
+      exportBtn.style.display='none';
+      $('fileInput1').value=''; $('fileInput2').value='';
+      $('searchInput').value='';
+    }
+  });
+
+  searchInput.addEventListener('input', debouncedFilter);
+  colSelect.addEventListener('change', debouncedFilter);
+});
+</script>
+
+</body>
+</html>
